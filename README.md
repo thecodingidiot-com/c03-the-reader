@@ -10,11 +10,12 @@ Companion repository for **c03 — The Reader** at
 Working through c03 alongside the implementation pages? Build `tci_getline`
 and `tciu_split` step by step, then run the tester.
 
-Clone this repository and copy `test.sh` into your working directory:
+Clone this repository and copy `test.sh` and `fixtures/` into your working
+directory:
 
 ```bash
 git clone https://github.com/thecodingidiot-com/c03-the-reader.git
-cp c03-the-reader/test.sh ~/c03-practice/
+cp -r c03-the-reader/test.sh c03-the-reader/fixtures ~/c03-practice/
 cd ~/c03-practice
 make re
 bash test.sh
