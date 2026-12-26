@@ -91,6 +91,19 @@ compare_files() {
     fi
 }
 
+# mark_lines: the file as the runner should print it, one [..] per line,
+# the newline inside the brackets
+mark_lines() {
+    local line
+    while IFS= read -r line; do
+        printf '[%s\n]' "$line"
+    done < "$1"
+    # a last line without '\n' is left in $line when read stops
+    if [[ -n "$line" ]]; then
+        printf '[%s]' "$line"
+    fi
+}
+
 # ── pre-flight ────────────────────────────────────────────────────────────────
 
 preflight() {
@@ -156,8 +169,9 @@ int     main(int argc, char **argv)
     fd = open(argv[1], O_RDONLY);
     if (fd < 0)
         return (1);
+    /* brackets mark where each returned string starts and ends */
     while ((line = tci_getline(fd)) != NULL) {
-        printf("%s", line);
+        printf("[%s]", line);
         free(line);
     }
     close(fd);
@@ -288,10 +302,10 @@ run_getline_suite() {
     echo ""
 
     # build expected files once (they don't change across BUFFER_SIZE runs)
-    cp "${FIXTURES}/short.txt"      "${WORK_DIR}/expected_short.txt"
-    cp "${FIXTURES}/long.txt"       "${WORK_DIR}/expected_long.txt"
-    cp "${FIXTURES}/no_newline.txt" "${WORK_DIR}/expected_nonl.txt"
-    cp "${FIXTURES}/empty.txt"      "${WORK_DIR}/expected_empty.txt"
+    mark_lines "${FIXTURES}/short.txt"      > "${WORK_DIR}/expected_short.txt"
+    mark_lines "${FIXTURES}/long.txt"       > "${WORK_DIR}/expected_long.txt"
+    mark_lines "${FIXTURES}/no_newline.txt" > "${WORK_DIR}/expected_nonl.txt"
+    mark_lines "${FIXTURES}/empty.txt"      > "${WORK_DIR}/expected_empty.txt"
 
     local bs
     for bs in 1 7 32 4096; do
